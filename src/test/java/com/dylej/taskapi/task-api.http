@@ -1,12 +1,14 @@
 ### Create Task
+
+
 POST http://localhost:8080/api/tasks
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJkeWxlIiwiaWF0IjoxNzk0MjU1Njk4LCJleHAiOjE3OTQzNDIwOTh9.lUhr_zUYy1S_uVJvlv06lCcVvemfNcgc3DxUQ3KQsBA
 Content-Type: application/json
 
 {
-  "title": "Learn Spring Boot",
-  "completed": false
+  "title": "Learn Spring Security",
+  "description": "Finish Task API v2"
 }
-
 ### Get All Tasks
 GET http://localhost:8080/api/tasks
 
@@ -153,7 +155,16 @@ Content-Type: application/json
 
 #### Profile without token
 
-GET http://localhost:8080/api/test/profile
+GET http://localhost:8080/api/tasks/profile
 Content-Type: application/json
-Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJkeWxlIiwiaWF0IjoxNzkzMzg1MTA0LCJleHAiOjE3OTM0NzE1MDR9.RAVyugtkht2CA6a6tmGm2X6wY7Z6KqarKUtagHePpAw
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJkeWxlIiwiaWF0IjoxNzk0MjU2NDgwLCJleHAiOjE3OTQzNDI4ODB9.P5jtbkSqcorhyjHssfPPAgRX-x6Jz23oh4YRpaymu_k
+#### Profile with token
+POST http://localhost:8080/api/tasks
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJkeWxlIiwiaWF0IjoxNzk0MjU3NDI4LCJleHAiOjE3OTQzNDM4Mjh9.YpBV075cOFZg1pP_2fFvvyAiIWWRVjHGdO_34u32KPk
+Content-Type: application/json
 
+{
+  "title": "Learn Spring Security",
+  "description": "Finish Task API v2",
+  "completed": false
+}
