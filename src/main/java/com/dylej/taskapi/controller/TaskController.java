@@ -1,6 +1,8 @@
 package com.dylej.taskapi.controller;
 
-import com.dylej.taskapi.entity.Task;
+import com.dylej.taskapi.dto.CreateTaskRequest;
+import com.dylej.taskapi.dto.TaskResponse;
+import com.dylej.taskapi.dto.UpdateTaskRequest;
 import com.dylej.taskapi.service.TaskService;
 
 import org.springframework.http.HttpStatus;
@@ -25,35 +27,33 @@ public class TaskController {
     }
 
     @GetMapping
-    public List<Task> getAllTasks() {
+    public List<TaskResponse> getAllTasks() {
         return taskService.findAll();
     }
 
     @GetMapping("/{id}")
     @ResponseStatus (HttpStatus.FOUND)
-    public Task getTask(@PathVariable Long id) {
+    public TaskResponse getTask(@PathVariable Long id) {
         return taskService.findById(id);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Task createTask(@RequestBody Task task) {
-
-        System.out.println(">>> CREATE TASK HIT <<<");
-
-        return taskService.save(task);
+    public TaskResponse createTask(@RequestBody CreateTaskRequest request) {
+        return taskService.save(request);
     }
 
     @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteTask(@PathVariable Long id) {
         taskService.delete(id);
     }
 
     @PutMapping("/{id}")
-    public Task updateTask(
+    public TaskResponse updateTask(
             @PathVariable Long id,
-            @RequestBody Task task) {
+            @RequestBody UpdateTaskRequest request) {
 
-        return taskService.update(id, task);
+        return taskService.update(id, request);
     }
 }

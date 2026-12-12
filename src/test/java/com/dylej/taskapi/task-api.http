@@ -158,13 +158,61 @@ Content-Type: application/json
 GET http://localhost:8080/api/tasks/profile
 Content-Type: application/json
 Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJkeWxlIiwiaWF0IjoxNzk0MjU2NDgwLCJleHAiOjE3OTQzNDI4ODB9.P5jtbkSqcorhyjHssfPPAgRX-x6Jz23oh4YRpaymu_k
-#### Profile with token
+
+
+#### Create a task with a valid token
 POST http://localhost:8080/api/tasks
-Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJkeWxlIiwiaWF0IjoxNzk0MjU3NDI4LCJleHAiOjE3OTQzNDM4Mjh9.YpBV075cOFZg1pP_2fFvvyAiIWWRVjHGdO_34u32KPk
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJkeWxlIiwiaWF0IjoxNzk3MTE1NzY4LCJleHAiOjE3OTcyMDIxNjh9.jqLcXiS1uJnR1ZZ-u7y3gQaLH1X8M8P_6dBWuS68NC0
 Content-Type: application/json
 
 {
   "title": "Learn Spring Security",
-  "description": "Finish Task API v2",
+  "description": "Finish Task API v2 - 3rd task",
   "completed": false
+}
+
+#### Get all tasks
+GET http://localhost:8080/api/tasks
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJkeWxlIiwiaWF0IjoxNzk0MjYwMjU5LCJleHAiOjE3OTQzNDY2NTl9.f3ib8UIdNiAPMMmeZRczMDioaSLleohyCQAp21jF_I8
+
+#### Get Task by ID
+GET http://localhost:8080/api/tasks/1
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJkeWxlIiwiaWF0IjoxNzk0MjYwMjU5LCJleHAiOjE3OTQzNDY2NTl9.f3ib8UIdNiAPMMmeZRczMDioaSLleohyCQAp21jF_I8
+
+#### Delete Task by ID
+DELETE http://localhost:8080/api/tasks/1
+Authorization:Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJkeWxlIiwiaWF0IjoxNzk0MjYwMjU5LCJleHAiOjE3OTQzNDY2NTl9.f3ib8UIdNiAPMMmeZRczMDioaSLleohyCQAp21jF_I8
+
+#### Create a task with a valid token
+PUT http://localhost:8080/api/tasks/1
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJkeWxlIiwiaWF0IjoxNzk0MjYwMjU5LCJleHAiOjE3OTQzNDY2NTl9.f3ib8UIdNiAPMMmeZRczMDioaSLleohyCQAp21jF_I8
+Content-Type: application/json
+
+{
+  "title": "Learn Spring Security",
+  "description": "Finish Task API v2 - awesome",
+  "completed": true
+}
+
+#### Create a task with a valid token
+
+POST http://localhost:8080/api/tasks
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJkeWxlIiwiaWF0IjoxNzk3MTE2NzM4LCJleHAiOjE3OTcyMDMxMzh9.gTK1DT4mmqNk2R2JJ_-A5TJgTf900tqCdpHaGeEjbz0
+Content-Type: application/json
+
+{
+  "title": "Learn DTOs",
+  "description": "Complete Phase 5 of Task API v2"
+}
+
+#### Update a task with a valid token
+
+PUT http://localhost:8080/api/tasks/1
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJkeWxlIiwiaWF0IjoxNzk3MTE2NzM4LCJleHAiOjE3OTcyMDMxMzh9.gTK1DT4mmqNk2R2JJ_-A5TJgTf900tqCdpHaGeEjbz0
+Content-Type: application/json
+
+{
+  "title": "Master Spring Boot DTOs",
+  "description": "Successfully implemented DTO mapping",
+  "completed": true
 }

@@ -1,6 +1,11 @@
 package com.dylej.taskapi.service;
 
+import com.dylej.taskapi.dto.CreateTaskRequest;
+import com.dylej.taskapi.dto.TaskResponse;
+import com.dylej.taskapi.dto.UpdateTaskRequest;
 import com.dylej.taskapi.entity.Task;
+import com.dylej.taskapi.exception.ResourceNotFoundException;
+import com.dylej.taskapi.mapper.TaskMapper;
 import com.dylej.taskapi.repository.TaskRepository;
 import org.springframework.stereotype.Service;
 
@@ -10,40 +15,47 @@ import java.util.List;
 public class TaskService {
 
     private final TaskRepository taskRepository;
+    private final TaskMapper taskMapper;
 
-    public TaskService(TaskRepository taskRepository) {
+    public TaskService(TaskRepository taskRepository, TaskMapper taskMapper) {
         this.taskRepository = taskRepository;
+        this.taskMapper = taskMapper;
     }
 
-    public List<Task> findAll() {
-        return taskRepository.findAll();
+    public List<TaskResponse> findAll() {
+        return taskRepository.findAll().stream()
+                .map(taskMapper::toResponse)
+                .toList();
     }
 
-    public Task save(Task task) {
-        return taskRepository.save(task);
+    public TaskResponse save(CreateTaskRequest request) {
+        Task task = taskMapper.toEntity(request);
+        return taskMapper.toResponse(taskRepository.save(task));
     }
 
-    public Task findById(Long id) {
-        return taskRepository.findById(id)
+    public TaskResponse findById(Long id) {
+        Task task = taskRepository.findById(id)
                 .orElseThrow(() ->
                         new RuntimeException(
                                 "Task not found"));
+        return taskMapper.toResponse(task);
     }
 
     public void delete(Long id) {
-        taskRepository.deleteById(id);
+        Task task = taskRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Task not found"));
+        taskRepository.delete(task);
     }
 
-    public Task update(Long id, Task updatedTask) {
+    public TaskResponse update(Long id, UpdateTaskRequest request) {
 
         Task existingTask = taskRepository.findById(id)
                 .orElseThrow(() ->
                         new RuntimeException("Task not found"));
 
-        existingTask.setTitle(updatedTask.getTitle());
-        existingTask.setDescription(updatedTask.getDescription());
-        existingTask.setCompleted(updatedTask.isCompleted());
+        taskMapper.updateEntity(request, existingTask);
 
-        return taskRepository.save(existingTask);
+        return taskMapper.toResponse(taskRepository.save(existingTask));
     }
 }
