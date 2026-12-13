@@ -1,6 +1,8 @@
 package com.dylej.taskapi;
 
 import com.dylej.taskapi.entity.AppUser;
+import com.dylej.taskapi.entity.Role;
+import com.dylej.taskapi.repository.TaskRepository;
 import com.dylej.taskapi.repository.UserRepository;
 import com.dylej.taskapi.security.JwtService;
 import org.junit.jupiter.api.BeforeEach;
@@ -11,6 +13,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
+import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -30,15 +33,19 @@ class TaskApiErrorHandlingTest {
     private UserRepository userRepository;
 
     @Autowired
+    private TaskRepository taskRepository;
+
+    @Autowired
     private JwtService jwtService;
 
     @BeforeEach
     void setUp() {
+        taskRepository.deleteAll();
         userRepository.deleteAll();
         userRepository.save(AppUser.builder()
                 .username("test-user")
                 .password("encoded-password")
-                .role("ROLE_USER")
+                .role(Role.ROLE_USER)
                 .build());
     }
 
@@ -53,7 +60,9 @@ class TaskApiErrorHandlingTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status").value(400))
                 .andExpect(jsonPath("$.message").value("Validation failed"))
-                .andExpect(jsonPath("$.errors[0]").value("title: must not be blank"))
+                .andExpect(jsonPath("$.errors").value(containsInAnyOrder(
+                        "title: Title is required",
+                        "title: Title must be between 3 and 100 characters")))
                 .andExpect(jsonPath("$.timestamp").exists());
     }
 
@@ -63,7 +72,7 @@ class TaskApiErrorHandlingTest {
                         .header("Authorization", bearerToken()))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.status").value(404))
-                .andExpect(jsonPath("$.message").value("Task not found"));
+                .andExpect(jsonPath("$.message").value("Task not found with id: 999"));
     }
 
     @Test

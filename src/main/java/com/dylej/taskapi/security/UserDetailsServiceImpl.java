@@ -26,7 +26,7 @@ public class UserDetailsServiceImpl implements UserDetailsService {
 
         return User.withUsername(appUser.getUsername())
                 .password(appUser.getPassword())
-                .authorities(appUser.getRole())
+                .authorities(appUser.getRole().name())
                 .build();
     }
 }

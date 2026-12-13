@@ -28,7 +28,9 @@ public class AppUser {
     @Column(nullable = false)
     private String password;
 
-    private String role;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private Role role;
 
     private Instant createdAt;
 

@@ -32,18 +32,21 @@ class TaskServiceTest {
     @Test
     void deleteRemovesTaskWhenItExists() {
         Task task = Task.builder().id(1L).build();
-        when(taskRepository.findById(1L)).thenReturn(Optional.of(task));
+        when(taskRepository.findByIdAndOwner_Username(1L, "owner"))
+                .thenReturn(Optional.of(task));
 
-        taskService.delete(1L);
+        taskService.deleteForOwner(1L, "owner");
 
         verify(taskRepository).delete(task);
     }
 
     @Test
     void deleteThrowsWhenTaskDoesNotExist() {
-        when(taskRepository.findById(1L)).thenReturn(Optional.empty());
+        when(taskRepository.findByIdAndOwner_Username(1L, "owner"))
+                .thenReturn(Optional.empty());
 
-        assertThrows(ResourceNotFoundException.class, () -> taskService.delete(1L));
+        assertThrows(ResourceNotFoundException.class,
+                () -> taskService.deleteForOwner(1L, "owner"));
 
         verify(taskRepository, never()).delete(org.mockito.ArgumentMatchers.any(Task.class));
     }

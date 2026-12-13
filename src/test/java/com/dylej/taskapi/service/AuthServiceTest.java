@@ -2,7 +2,9 @@ package com.dylej.taskapi.service;
 
 import com.dylej.taskapi.dto.LoginRequest;
 import com.dylej.taskapi.dto.LoginResponse;
+import com.dylej.taskapi.dto.RegisterRequest;
 import com.dylej.taskapi.entity.AppUser;
+import com.dylej.taskapi.entity.Role;
 import com.dylej.taskapi.repository.UserRepository;
 import com.dylej.taskapi.security.JwtService;
 import org.junit.jupiter.api.Test;
@@ -35,6 +37,20 @@ class AuthServiceTest {
 
     @InjectMocks
     private AuthService authService;
+
+    @Test
+    void registrationAssignsUserRoleByDefault() {
+        when(userRepository.existsByUsername("new-user")).thenReturn(false);
+        when(passwordEncoder.encode("password")).thenReturn("encoded-password");
+
+        authService.register(new RegisterRequest("new-user", "password"));
+
+        org.mockito.ArgumentCaptor<AppUser> userCaptor =
+                org.mockito.ArgumentCaptor.forClass(AppUser.class);
+        verify(userRepository).save(userCaptor.capture());
+        assertEquals(Role.ROLE_USER, userCaptor.getValue().getRole());
+        assertEquals("new-user", userCaptor.getValue().getUsername());
+    }
 
     @Test
     void loginReturnsTokenWhenCredentialsAreValid() {

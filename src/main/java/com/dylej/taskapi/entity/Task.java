@@ -26,6 +26,10 @@ public class Task {
     @Builder.Default
     private boolean completed = false;
 
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "user_id", nullable = false)
+    private AppUser owner;
+
     private Instant createdAt;
 
     private Instant updatedAt;
@@ -33,7 +37,7 @@ public class Task {
     @PrePersist
     public void onCreate() {
         createdAt = Instant.now();
-        updatedAt = Instant.now();
+        updatedAt = createdAt;
     }
 
     @PreUpdate

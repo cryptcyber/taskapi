@@ -1,6 +1,8 @@
 package com.dylej.taskapi.security;
 
 import com.dylej.taskapi.entity.AppUser;
+import com.dylej.taskapi.entity.Role;
+import com.dylej.taskapi.repository.TaskRepository;
 import com.dylej.taskapi.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -28,15 +30,19 @@ class JwtAuthFilterTest {
     private UserRepository userRepository;
 
     @Autowired
+    private TaskRepository taskRepository;
+
+    @Autowired
     private JwtService jwtService;
 
     @BeforeEach
     void setUp() {
+        taskRepository.deleteAll();
         userRepository.deleteAll();
         userRepository.save(AppUser.builder()
                 .username("test-user")
                 .password("encoded-password")
-                .role("ROLE_USER")
+                .role(Role.ROLE_USER)
                 .build());
     }
 

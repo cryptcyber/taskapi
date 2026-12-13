@@ -4,6 +4,7 @@ import com.dylej.taskapi.dto.LoginRequest;
 import com.dylej.taskapi.dto.LoginResponse;
 import com.dylej.taskapi.dto.RegisterRequest;
 import com.dylej.taskapi.entity.AppUser;
+import com.dylej.taskapi.entity.Role;
 import com.dylej.taskapi.exception.DuplicateUsernameException;
 import com.dylej.taskapi.repository.UserRepository;
 import com.dylej.taskapi.security.JwtService;
@@ -37,11 +38,11 @@ public class AuthService {
                     "Username already exists");
         }
 
-AppUser user = AppUser.builder()
-        .username(request.username())
-        .password(passwordEncoder.encode(request.password()))
-        .role("ROLE_USER")
-        .build();
+        AppUser user = AppUser.builder()
+                .username(request.username())
+                .password(passwordEncoder.encode(request.password()))
+                .role(Role.ROLE_USER)
+                .build();
 
         userRepository.save(user);
     }
