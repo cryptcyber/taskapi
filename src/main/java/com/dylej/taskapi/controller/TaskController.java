@@ -5,6 +5,8 @@ import com.dylej.taskapi.dto.TaskResponse;
 import com.dylej.taskapi.dto.UpdateTaskRequest;
 import com.dylej.taskapi.service.TaskService;
 
+import jakarta.validation.Valid;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -39,7 +41,7 @@ public class TaskController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public TaskResponse createTask(@RequestBody CreateTaskRequest request) {
+    public TaskResponse createTask(@Valid@RequestBody CreateTaskRequest request) {
         return taskService.save(request);
     }
 
@@ -52,7 +54,7 @@ public class TaskController {
     @PutMapping("/{id}")
     public TaskResponse updateTask(
             @PathVariable Long id,
-            @RequestBody UpdateTaskRequest request) {
+            @Valid @RequestBody UpdateTaskRequest request) {
 
         return taskService.update(id, request);
     }

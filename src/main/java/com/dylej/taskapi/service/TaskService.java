@@ -36,15 +36,14 @@ public class TaskService {
     public TaskResponse findById(Long id) {
         Task task = taskRepository.findById(id)
                 .orElseThrow(() ->
-                        new RuntimeException(
-                                "Task not found"));
+                        new ResourceNotFoundException("Task not found with id: " + id));
         return taskMapper.toResponse(task);
     }
 
     public void delete(Long id) {
         Task task = taskRepository.findById(id)
                 .orElseThrow(() ->
-                        new ResourceNotFoundException("Task not found"));
+                        new ResourceNotFoundException("Task not found with id: " + id));
         taskRepository.delete(task);
     }
 
@@ -52,7 +51,7 @@ public class TaskService {
 
         Task existingTask = taskRepository.findById(id)
                 .orElseThrow(() ->
-                        new RuntimeException("Task not found"));
+                        new ResourceNotFoundException("Task not found with id: " + id));
 
         taskMapper.updateEntity(request, existingTask);
 

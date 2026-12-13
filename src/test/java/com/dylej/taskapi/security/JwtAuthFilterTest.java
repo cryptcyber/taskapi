@@ -11,6 +11,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest(properties = {
@@ -42,7 +43,10 @@ class JwtAuthFilterTest {
     @Test
     void protectedEndpointRejectsRequestWithoutToken() throws Exception {
         mockMvc.perform(get("/hello"))
-                .andExpect(status().isUnauthorized());
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.status").value(401))
+                .andExpect(jsonPath("$.message").value("Authentication required"))
+                .andExpect(jsonPath("$.timestamp").exists());
     }
 
     @Test
@@ -59,6 +63,7 @@ class JwtAuthFilterTest {
     void protectedEndpointRejectsMalformedBearerToken() throws Exception {
         mockMvc.perform(get("/hello")
                         .header("Authorization", "Bearer not-a-jwt"))
-                .andExpect(status().isUnauthorized());
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.status").value(401));
     }
 }

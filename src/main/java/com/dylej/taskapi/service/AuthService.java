@@ -4,6 +4,7 @@ import com.dylej.taskapi.dto.LoginRequest;
 import com.dylej.taskapi.dto.LoginResponse;
 import com.dylej.taskapi.dto.RegisterRequest;
 import com.dylej.taskapi.entity.AppUser;
+import com.dylej.taskapi.exception.DuplicateUsernameException;
 import com.dylej.taskapi.repository.UserRepository;
 import com.dylej.taskapi.security.JwtService;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -32,7 +33,7 @@ public class AuthService {
         if (userRepository.existsByUsername(
                 request.username())) {
 
-            throw new RuntimeException(
+            throw new DuplicateUsernameException(
                     "Username already exists");
         }
 

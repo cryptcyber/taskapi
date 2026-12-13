@@ -173,23 +173,23 @@ Content-Type: application/json
 
 #### Get all tasks
 GET http://localhost:8080/api/tasks
-Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJkeWxlIiwiaWF0IjoxNzk0MjYwMjU5LCJleHAiOjE3OTQzNDY2NTl9.f3ib8UIdNiAPMMmeZRczMDioaSLleohyCQAp21jF_I8
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJkeWxlIiwiaWF0IjoxNzk3MTIxMzE0LCJleHAiOjE3OTcyMDc3MTR9.x90XretJDiiwd03TXpipfCmcWKFw0lBSBmae8ycAHvg
 
 #### Get Task by ID
-GET http://localhost:8080/api/tasks/1
-Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJkeWxlIiwiaWF0IjoxNzk0MjYwMjU5LCJleHAiOjE3OTQzNDY2NTl9.f3ib8UIdNiAPMMmeZRczMDioaSLleohyCQAp21jF_I8
+GET http://localhost:8080/api/tasks/3
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJkeWxlIiwiaWF0IjoxNzk3MTE2NzM4LCJleHAiOjE3OTcyMDMxMzh9.gTK1DT4mmqNk2R2JJ_-A5TJgTf900tqCdpHaGeEjbz0
 
 #### Delete Task by ID
-DELETE http://localhost:8080/api/tasks/1
-Authorization:Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJkeWxlIiwiaWF0IjoxNzk0MjYwMjU5LCJleHAiOjE3OTQzNDY2NTl9.f3ib8UIdNiAPMMmeZRczMDioaSLleohyCQAp21jF_I8
+DELETE http://localhost:8080/api/tasks/2
+Authorization:Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJkeWxlIiwiaWF0IjoxNzk3MTE2NzM4LCJleHAiOjE3OTcyMDMxMzh9.gTK1DT4mmqNk2R2JJ_-A5TJgTf900tqCdpHaGeEjbz0
 
 #### Create a task with a valid token
 PUT http://localhost:8080/api/tasks/1
-Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJkeWxlIiwiaWF0IjoxNzk0MjYwMjU5LCJleHAiOjE3OTQzNDY2NTl9.f3ib8UIdNiAPMMmeZRczMDioaSLleohyCQAp21jF_I8
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJkeWxlIiwiaWF0IjoxNzk3MTIxMzE0LCJleHAiOjE3OTcyMDc3MTR9.x90XretJDiiwd03TXpipfCmcWKFw0lBSBmae8ycAHvg
 Content-Type: application/json
 
 {
-  "title": "Learn Spring Security",
+  "title": "SpringBoot Error Handling - Updated",
   "description": "Finish Task API v2 - awesome",
   "completed": true
 }
@@ -197,17 +197,17 @@ Content-Type: application/json
 #### Create a task with a valid token
 
 POST http://localhost:8080/api/tasks
-Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJkeWxlIiwiaWF0IjoxNzk3MTE2NzM4LCJleHAiOjE3OTcyMDMxMzh9.gTK1DT4mmqNk2R2JJ_-A5TJgTf900tqCdpHaGeEjbz0
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJkeWxlIiwiaWF0IjoxNzk3MTIxMzE0LCJleHAiOjE3OTcyMDc3MTR9.x90XretJDiiwd03TXpipfCmcWKFw0lBSBmae8ycAHvg
 Content-Type: application/json
 
 {
-  "title": "Learn DTOs",
-  "description": "Complete Phase 5 of Task API v2"
+  "title": "Spring Boot Phase 6 - Valid Title",
+  "description": "Testing valid title"
 }
 
 #### Update a task with a valid token
 
-PUT http://localhost:8080/api/tasks/1
+PUT http://localhost:8080/api/tasks/2
 Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJkeWxlIiwiaWF0IjoxNzk3MTE2NzM4LCJleHAiOjE3OTcyMDMxMzh9.gTK1DT4mmqNk2R2JJ_-A5TJgTf900tqCdpHaGeEjbz0
 Content-Type: application/json
 

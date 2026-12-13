@@ -8,4 +8,8 @@ public record ApiError(
         String message,
         List<String> errors,
         Instant timestamp
-) {}
+) {
+    public static ApiError of(int status, String message, List<String> errors) {
+        return new ApiError(status, message, errors, Instant.now());
+    }
+}
