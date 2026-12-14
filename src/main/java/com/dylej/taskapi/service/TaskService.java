@@ -4,11 +4,13 @@ import com.dylej.taskapi.dto.CreateTaskRequest;
 import com.dylej.taskapi.dto.TaskResponse;
 import com.dylej.taskapi.dto.UpdateTaskRequest;
 import com.dylej.taskapi.entity.AppUser;
+import com.dylej.taskapi.entity.Role;
 import com.dylej.taskapi.entity.Task;
 import com.dylej.taskapi.exception.ResourceNotFoundException;
 import com.dylej.taskapi.mapper.TaskMapper;
 import com.dylej.taskapi.repository.TaskRepository;
 import com.dylej.taskapi.repository.UserRepository;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -35,6 +37,12 @@ public class TaskService {
                 .toList();
     }
 
+    public List<TaskResponse> findAllAccessibleBy(UserDetails actor) {
+        return isAdministrator(actor)
+                ? findAllForAdministration()
+                : findAllForOwner(actor.getUsername());
+    }
+
     public TaskResponse saveForOwner(CreateTaskRequest request, String username) {
         Task task = taskMapper.toEntity(request);
         AppUser owner = userRepository.findByUsername(username)
@@ -51,11 +59,25 @@ public class TaskService {
         return taskMapper.toResponse(task);
     }
 
+    public TaskResponse findByIdAccessibleBy(Long id, UserDetails actor) {
+        return isAdministrator(actor)
+                ? findByIdForAdministration(id)
+                : findByIdForOwner(id, actor.getUsername());
+    }
+
     public void deleteForOwner(Long id, String username) {
         Task task = taskRepository.findByIdAndOwner_Username(id, username)
                 .orElseThrow(() ->
                         new ResourceNotFoundException("Task not found with id: " + id));
         taskRepository.delete(task);
+    }
+
+    public void deleteAccessibleBy(Long id, UserDetails actor) {
+        if (isAdministrator(actor)) {
+            deleteForAdministration(id);
+        } else {
+            deleteForOwner(id, actor.getUsername());
+        }
     }
 
     public TaskResponse updateForOwner(
@@ -65,6 +87,13 @@ public class TaskService {
                         new ResourceNotFoundException("Task not found with id: " + id));
         taskMapper.updateEntity(request, existingTask);
         return taskMapper.toResponse(taskRepository.save(existingTask));
+    }
+
+    public TaskResponse updateAccessibleBy(
+            Long id, UpdateTaskRequest request, UserDetails actor) {
+        return isAdministrator(actor)
+                ? updateForAdministration(id, request)
+                : updateForOwner(id, request, actor.getUsername());
     }
 
     public List<TaskResponse> findAllForAdministration() {
@@ -93,5 +122,11 @@ public class TaskService {
                         new ResourceNotFoundException("Task not found with id: " + id));
         taskMapper.updateEntity(request, existingTask);
         return taskMapper.toResponse(taskRepository.save(existingTask));
+    }
+
+    private boolean isAdministrator(UserDetails actor) {
+        return actor.getAuthorities().stream()
+                .anyMatch(authority ->
+                        Role.ROLE_ADMIN.name().equals(authority.getAuthority()));
     }
 }

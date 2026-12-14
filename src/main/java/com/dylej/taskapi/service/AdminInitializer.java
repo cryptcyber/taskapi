@@ -6,22 +6,24 @@ import com.dylej.taskapi.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 @Component
-public class AdminAccountProvisioner implements ApplicationRunner {
+@Profile("dev")
+public class AdminInitializer implements ApplicationRunner {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final String username;
     private final String password;
 
-    public AdminAccountProvisioner(
+    public AdminInitializer(
             UserRepository userRepository,
             PasswordEncoder passwordEncoder,
-            @Value("${admin.bootstrap.username:}") String username,
-            @Value("${admin.bootstrap.password:}") String password) {
+            @Value("${admin.initializer.username:admin}") String username,
+            @Value("${admin.initializer.password:}") String password) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.username = username;
@@ -30,24 +32,23 @@ public class AdminAccountProvisioner implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) {
-        boolean hasUsername = username != null && !username.isBlank();
-        boolean hasPassword = password != null && !password.isBlank();
-        if (!hasUsername && !hasPassword) {
-            return;
-        }
-        if (!hasUsername || !hasPassword) {
+        if (username == null || username.isBlank()) {
             throw new IllegalStateException(
-                    "Both admin.bootstrap.username and admin.bootstrap.password must be configured");
+                    "admin.initializer.username must be configured");
+        }
+        if (password == null || password.isBlank()) {
+            throw new IllegalStateException(
+                    "Set ADMIN_INITIAL_PASSWORD to provision the development administrator");
         }
         if (username.length() < 3 || username.length() > 50 || password.length() < 6) {
             throw new IllegalStateException(
-                    "Bootstrap admin username must be 3-50 characters and password at least 6 characters");
+                    "Admin username must be 3-50 characters and password at least 6 characters");
         }
 
         userRepository.findByUsername(username).ifPresentOrElse(user -> {
             if (user.getRole() != Role.ROLE_ADMIN) {
                 throw new IllegalStateException(
-                        "Bootstrap admin username belongs to a non-admin account");
+                        "Development admin username belongs to a non-admin account");
             }
         }, () -> userRepository.save(AppUser.builder()
                 .username(username)

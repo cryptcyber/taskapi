@@ -63,7 +63,13 @@ class MethodSecurityTest {
 
     @Test
     void userCannotAccessAdminEndpoint() throws Exception {
-        mockMvc.perform(get("/api/admin")
+        mockMvc.perform(get("/api/admin/dashboard")
+                        .header("Authorization", bearerToken("test-user")))
+                .andExpect(status().isForbidden());
+
+        Long taskId = taskRepository.findAllByOwner_Username("other-user")
+                .getFirst().getId();
+        mockMvc.perform(get("/api/admin/tasks/{id}", taskId)
                         .header("Authorization", bearerToken("test-user")))
                 .andExpect(status().isForbidden());
     }
@@ -76,7 +82,7 @@ class MethodSecurityTest {
                 .role(Role.ROLE_ADMIN)
                 .build());
 
-        mockMvc.perform(get("/api/admin")
+        mockMvc.perform(get("/api/admin/dashboard")
                         .header("Authorization", bearerToken("test-admin")))
                 .andExpect(status().isOk())
                 .andExpect(content().string("Welcome to the Admin Dashboard!"));
@@ -126,7 +132,7 @@ class MethodSecurityTest {
     }
 
     @Test
-    void administratorCanListAndModifyAnotherUsersTask() throws Exception {
+    void administratorCanOperateOnAnotherUsersTaskThroughTaskEndpoints() throws Exception {
         Long taskId = taskRepository.findAllByOwner_Username("other-user")
                 .getFirst().getId();
         userRepository.save(AppUser.builder()
@@ -135,11 +141,15 @@ class MethodSecurityTest {
                 .role(Role.ROLE_ADMIN)
                 .build());
 
-        mockMvc.perform(get("/api/admin/tasks")
+        mockMvc.perform(get("/api/tasks")
                         .header("Authorization", bearerToken("test-admin")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(1)));
-        mockMvc.perform(put("/api/admin/tasks/{id}", taskId)
+        mockMvc.perform(get("/api/tasks/{id}", taskId)
+                        .header("Authorization", bearerToken("test-admin")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.title").value("Other user's task"));
+        mockMvc.perform(put("/api/tasks/{id}", taskId)
                         .header("Authorization", bearerToken("test-admin"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
@@ -147,7 +157,7 @@ class MethodSecurityTest {
                                 """))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.title").value("Changed"));
-        mockMvc.perform(delete("/api/admin/tasks/{id}", taskId)
+        mockMvc.perform(delete("/api/tasks/{id}", taskId)
                         .header("Authorization", bearerToken("test-admin")))
                 .andExpect(status().isNoContent());
         org.junit.jupiter.api.Assertions.assertFalse(
@@ -155,8 +165,28 @@ class MethodSecurityTest {
     }
 
     @Test
+    void administratorCreatesTaskUnderOwnAccount() throws Exception {
+        userRepository.save(AppUser.builder()
+                .username("test-admin")
+                .password("encoded-password")
+                .role(Role.ROLE_ADMIN)
+                .build());
+
+        mockMvc.perform(post("/api/tasks")
+                        .header("Authorization", bearerToken("test-admin"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"title":"Admin task","description":"Owned by admin"}
+                                """))
+                .andExpect(status().isCreated());
+
+        org.junit.jupiter.api.Assertions.assertEquals(
+                1, taskRepository.findAllByOwner_Username("test-admin").size());
+    }
+
+    @Test
     void unauthenticatedRequestCannotAccessAdminEndpoint() throws Exception {
-        mockMvc.perform(get("/api/admin"))
+        mockMvc.perform(get("/api/admin/dashboard"))
                 .andExpect(status().isUnauthorized());
     }
 

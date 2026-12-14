@@ -33,14 +33,14 @@ public class TaskController {
     @GetMapping
     public List<TaskResponse> getAllTasks(
             @AuthenticationPrincipal UserDetails user) {
-        return taskService.findAllForOwner(user.getUsername());
+        return taskService.findAllAccessibleBy(user);
     }
 
     @GetMapping("/{id}")
     public TaskResponse getTask(
             @PathVariable Long id,
             @AuthenticationPrincipal UserDetails user) {
-        return taskService.findByIdForOwner(id, user.getUsername());
+        return taskService.findByIdAccessibleBy(id, user);
     }
 
     @PostMapping
@@ -56,7 +56,7 @@ public class TaskController {
     public void deleteTask(
             @PathVariable Long id,
             @AuthenticationPrincipal UserDetails user) {
-        taskService.deleteForOwner(id, user.getUsername());
+        taskService.deleteAccessibleBy(id, user);
     }
 
     @PutMapping("/{id}")
@@ -64,6 +64,6 @@ public class TaskController {
             @PathVariable Long id,
             @Valid @RequestBody UpdateTaskRequest request,
             @AuthenticationPrincipal UserDetails user) {
-        return taskService.updateForOwner(id, request, user.getUsername());
+        return taskService.updateAccessibleBy(id, request, user);
     }
 }

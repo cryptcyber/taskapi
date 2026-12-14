@@ -16,7 +16,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-class AdminAccountProvisionerTest {
+class AdminInitializerTest {
 
     private final UserRepository userRepository = mock(UserRepository.class);
     private final PasswordEncoder passwordEncoder = mock(PasswordEncoder.class);
@@ -28,12 +28,12 @@ class AdminAccountProvisionerTest {
                 .thenReturn(Optional.empty());
         when(passwordEncoder.encode("secure-password"))
                 .thenReturn("encoded-password");
-        AdminAccountProvisioner provisioner =
-                new AdminAccountProvisioner(
+        AdminInitializer initializer =
+                new AdminInitializer(
                         userRepository, passwordEncoder,
                         "bootstrap-admin", "secure-password");
 
-        provisioner.run(arguments);
+        initializer.run(arguments);
 
         org.mockito.ArgumentCaptor<AppUser> userCaptor =
                 org.mockito.ArgumentCaptor.forClass(AppUser.class);
@@ -49,24 +49,24 @@ class AdminAccountProvisionerTest {
                         .username("existing-user")
                         .role(Role.ROLE_USER)
                         .build()));
-        AdminAccountProvisioner provisioner =
-                new AdminAccountProvisioner(
+        AdminInitializer initializer =
+                new AdminInitializer(
                         userRepository, passwordEncoder,
                         "existing-user", "secure-password");
 
         assertThrows(IllegalStateException.class,
-                () -> provisioner.run(arguments));
+                () -> initializer.run(arguments));
         verify(userRepository, never()).save(org.mockito.ArgumentMatchers.any());
     }
 
     @Test
-    void requiresBothBootstrapCredentials() {
-        AdminAccountProvisioner provisioner =
-                new AdminAccountProvisioner(
+    void requiresDevelopmentAdminPassword() {
+        AdminInitializer initializer =
+                new AdminInitializer(
                         userRepository, passwordEncoder,
                         "bootstrap-admin", "");
 
         assertThrows(IllegalStateException.class,
-                () -> provisioner.run(arguments));
+                () -> initializer.run(arguments));
     }
 }
